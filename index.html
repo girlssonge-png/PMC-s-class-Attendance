@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMC Class Attendance</title>
+<style>
+    body { 
+        font-family: Arial, sans-serif; 
+        padding: 20px; 
+        background-color: #a0522d; /* Brown background */
+        color: #0b3d91; /* Blue text */
+    }
+    h1, h2 {
+        color: #28a745; /* Green headers */
+        position: sticky;
+        top: 0;
+        background-color: #a0522d;
+        padding: 10px 0;
+        margin: 0 0 20px 0;
+        z-index: 10;
+    }
+    h2 { margin-top: 40px; }
+    table { 
+        width: 100%; 
+        border-collapse: collapse; 
+        margin-bottom: 10px; 
+        background-color: #fff; 
+        color: #0b3d91; 
+    }
+    th, td { 
+        border: 1px solid #ccc; 
+        padding: 8px; 
+        text-align: left; 
+    }
+    th { background-color: #d4edda; } /* light green header */
+    select, input { padding: 5px; }
+    button { 
+        padding: 5px 10px; 
+        margin-top: 10px; 
+        background-color: #28a745; 
+        color: white; 
+        border: none; 
+        cursor: pointer; 
+    }
+    button:hover { background-color: #218838; }
+    .summary { 
+        margin-top: 10px; 
+        padding: 10px; 
+        border: 1px solid #ccc; 
+        background: #e8f5e9; 
+        color: #0b3d91; 
+    }
+</style>
+</head>
+<body>
+
+<h1>PMC Class Attendance Tracker</h1>
+
+<!-- Morning Preparation Section -->
+<h2>Morning Preparation</h2>
+<input type="text" id="morningNameInput" placeholder="Enter student name">
+<button onclick="addStudent('morning')">Add Student</button>
+
+<table id="morningTable">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- Students will appear here -->
+    </tbody>
+</table>
+<button onclick="saveAttendance('morning')">Save Morning Attendance</button>
+<div id="morningSummary" class="summary"></div>
+
+<!-- Night Preparation Section -->
+<h2>Night Preparation</h2>
+<input type="text" id="nightNameInput" placeholder="Enter student name">
+<button onclick="addStudent('night')">Add Student</button>
+
+<table id="nightTable">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- Students will appear here -->
+    </tbody>
+</table>
+<button onclick="saveAttendance('night')">Save Night Attendance</button>
+<div id="nightSummary" class="summary"></div>
+
+<script>
+// Add a new student dynamically
+function addStudent(session) {
+    const input = document.getElementById(session + 'NameInput');
+    const name = input.value.trim();
+    if (name === '') { alert('Enter a valid name'); return; }
+
+    const tableBody = document.getElementById(session + 'Table').querySelector('tbody');
+
+    const row = document.createElement('tr');
+
+    row.innerHTML = `
+        <td>${name}</td>
+        <td>
+            <select class="status">
+                <option value="present">Present</option>
+                <option value="late">Late</option>
+                <option value="absent">Absent</option>
+            </select>
+        </td>
+    `;
+
+    tableBody.appendChild(row);
+    input.value = '';
+}
+
+// Save attendance and show summary
+function saveAttendance(session) {
+    const table = document.getElementById(session + 'Table');
+    const summaryDiv = document.getElementById(session + 'Summary');
+    const rows = table.querySelectorAll('tbody tr');
+
+    let present = [], late = [], absent = [];
+
+    rows.forEach(row => {
+        const name = row.cells[0].textContent;
+        const status = row.cells[1].querySelector('select').value;
+
+        if (status === 'present') present.push(name);
+        else if (status === 'late') late.push(name);
+        else if (status === 'absent') absent.push(name);
+    });
+
+    summaryDiv.innerHTML = `
+        <h3 style="color:#28a745">${session.charAt(0).toUpperCase() + session.slice(1)} Session Summary</h3>
+        <p><strong>Present:</strong> ${present.join(', ') || 'None'}</p>
+        <p><strong>Late:</strong> ${late.join(', ') || 'None'}</p>
+        <p><strong>Absent:</strong> ${absent.join(', ') || 'None'}</p>
+    `;
+}
+</script>
+
+</body>
+</html>
